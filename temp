@@ -1,0 +1,39 @@
+logFile << "VehID,PosX,PosY,Speed,"
+        << "DiffPosX,DiffPosY,DiffSpeed,"
+        << "RuleLabel,TrueLabel\n";
+
+
+
+double diffPosX = 0;
+double diffPosY = 0;
+double diffSpeed = 0;
+int ruleLabel = 0;   // 0 = normal, 1 = malicious (rule stage)
+
+if (state.initialized) {
+
+    diffPosX = fabs(posX - state.lastPosX);
+    diffPosY = fabs(posY - state.lastPosY);
+    diffSpeed = fabs(speed - state.lastSpeed);
+
+    bool zeroPositionChange =
+        (diffPosX < 0.001 && diffPosY < 0.001);
+
+    bool nonZeroSpeedChange =
+        (diffSpeed > 0.1);
+
+    if (zeroPositionChange && nonZeroSpeedChange) {
+        ruleLabel = 1;   // Algorithm step 7–8
+    }
+}
+
+
+
+
+
+logFile << senderVId << ","
+        << posX << "," << posY << ","
+        << speed << ","
+        << diffPosX << "," << diffPosY << ","
+        << diffSpeed << ","
+        << ruleLabel << ","
+        << bsm->getTrueLabel() << "\n";
